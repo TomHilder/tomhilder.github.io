@@ -26,7 +26,7 @@ editPost:
 
 #### Abstract
 
-Models with several interacting latent fields and a non-linear likelihood are hard for metric Gaussian variational inference (MGVI) and geoVI, which often fit poorly even to data drawn from the prior. Metric Gaussian Stochastic Localisation (MGSL) instead draws independent posterior samples by stochastic localisation: each sample follows its own path from the prior to the posterior, and MGVI approximates the localised posterior along the way. MGSL captures global non-Gaussianity in convex, unimodal posteriors, costs roughly linear in the number of parameters, and its samples are embarrassingly parallel. I show it against NUTS and geoVI on a field observed through noisy signs and on emission-line maps, and discuss where it breaks and what is still unknown.
+Models with several interacting latent fields and a non-linear likelihood are hard for metric Gaussian variational inference (MGVI) and geoVI, which often fit poorly even to data drawn from the prior. Metric Gaussian Stochastic Localisation (MGSL) instead draws independent posterior samples by stochastic localisation: each sample follows its own path from the prior to the posterior, and MGVI approximates the localised posterior along the way. MGSL captures global non-Gaussianity in unimodal posteriors, costs roughly linear in the number of parameters, and its samples are embarrassingly parallel. I show it against NUTS and geoVI on a field observed through noisy signs and on emission-line maps, and discuss where it breaks and what is still unknown.
 
 ---
 
