@@ -1,6 +1,7 @@
 ---
 title: "wakeflow"
 date: 2023-06-01
+weight: 6
 tags: ["protoplanetary disks", "planet-disk interactions", "kinematics", "planet formation"]
 author: "Tom Hilder"
 description: "Generate semi-analytic models of planet wakes in protoplanetary disks."

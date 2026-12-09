@@ -1,6 +1,7 @@
 ---
 title: "matplotdrip"
 date: 2025-04-01
+weight: 4
 tags: ["matplotlib", "visualisation"]
 author: "Tom Hilder"
 description: "Installable matplotlib style sheet with custom color cycle and colormaps."

@@ -1,6 +1,7 @@
 ---
 title: "spectracles"
 date: 2025-06-01
+weight: 1
 tags: ["Gaussian Processes", "fiNUFFT", "JAX", "spectroscopy", "IFU"]
 author: "Tom Hilder"
 description: "Python library for inferring IFU spectra properties as continuous functions of sky position."

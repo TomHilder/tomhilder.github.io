@@ -1,6 +1,7 @@
 ---
 title: "mgsl"
 date: 2026-11-25
+weight: 3
 tags: ["JAX", "variational inference", "Bayesian inference", "NIFTy"]
 author: "Tom Hilder"
 description: "Metric Gaussian Stochastic Localisation (MGSL) in JAX: independent posterior samples for massive-scale inference problems."
