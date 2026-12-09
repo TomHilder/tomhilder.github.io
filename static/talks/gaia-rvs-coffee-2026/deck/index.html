@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gaia-rvs-Dec-2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="deckkit/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deckkit/deck.css">
+<script>
+  window.DECK_MACROS = {};
+</script>
+<style>
+  /* stand-in for a figure that doesn't exist yet */
+  .placeholder {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    border: 4px solid #c8ccd8; border-radius: 12px; color: #8a90a6;
+    font-size: 40px; text-align: center; padding: 48px; margin: 24px 0;
+  }
+  .big { font-size: 64px; }
+  .over { position: absolute; left: 96px; bottom: 80px; font-size: 56px; color: #1C2954; }
+  .over .hl { font-size: 64px; }
+  .title .bg { filter: contrast(1.2); }
+  li.dot-c1::marker { color: var(--c1); }
+  li.dot-c2::marker { color: var(--c2); }
+  li.dot-c3::marker { color: var(--c3); }
+  /* outline over a figure region; left/top/width/height in % of the PNG (computed from the fixed axes layout) */
+  .ring { position: absolute; border: 6px solid var(--c3); border-radius: 50%; transform: translate(-50%, -50%); }
+  /* grey label above a figure; --x = left axis position as % of the image width (measured from the PNG) */
+  .figbox { position: relative; min-height: 0; max-height: calc(100% - 60px); display: flex; margin-top: 60px; }
+  .figbox img { max-height: 100%; max-width: 100%; min-height: 0; object-fit: contain; }
+  .figbox > img.over-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the opener star's alarming DR4 flags, as raw field = value */
+  .flags { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 72px; row-gap: 6px;
+           margin: 16px 0 28px; font-size: 30px; color: var(--c3); }
+  .strike { position: relative; transition: color 0.3s ease; }
+  .strike::after { content: ""; position: absolute; left: -4px; top: 55%; height: 6px; width: 0; background: var(--c3); transition: width 0.4s ease; }
+  h2:has(> .fragment.visible) > .strike { color: var(--muted); }
+  h2:has(> .fragment.visible) > .strike::after { width: calc(100% + 8px); }
+  /* labels to the left of a figure's panels: --top = panel centre as % of the PNG height (measured) */
+  .sidelabel { position: absolute; right: 100%; margin-right: 12px; transform: translateY(-50%); white-space: nowrap;
+               font-size: 34px; color: var(--muted); text-align: right; }
+  /* white panel over the lower part of a figure (residuals), --top = where it starts as % of the PNG height */
+  .cover { position: absolute; left: -2%; right: -2%; top: var(--top, 60.1%); bottom: -2%; background: #fff;
+           display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; }
+  .cover .litref { color: var(--muted); }
+  .figlabel { position: absolute; bottom: 100%; left: var(--x, 0); margin-bottom: 8px; white-space: nowrap;
+              font-size: 34px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="deck" data-event="Coffee talk" data-date="December 2026">
+
+<!-- 1. Title -->
+<section class="slide dark title">
+  <img class="bg" src="images/gaia-dr4-rgb-cartesian-2000x1000.png" alt="">
+  <div class="shade"></div>
+  <div class="rule"></div>
+  <h1>Self-calibrating Gaia RVS</h1>
+  <div class="who">Tom Hilder</div>
+  <div class="where">Coffee talk · December 2026</div>
+</section>
+
+<!-- Intro (first CCA talk; to do last) -->
+<section class="slide">
+  <h2>Who am I?</h2>
+  <div class="cols top" style="margin-top: 80px">
+    <div class="fragment">
+      <h3>Interests</h3>
+      <ul>
+        <li>Star &amp; planet formation</li>
+        <li>Ionised gas &amp; ISM</li>
+        <li>IFU spectroscopy methods</li>
+        <li>Data-driven models of spectra</li>
+        <li>Fast Gaussian Processes</li>
+        <li>Bayesian inference in 10<sup style="line-height: 0">9</sup> dims</li>
+      </ul>
+    </div>
+    <div class="fragment">
+      <h3>Talk to me about</h3>
+      <ul>
+        <li>Local Volume Mapper / SDSS-V</li>
+        <li>Gaia &amp; SPHEREx</li>
+        <li>JAX and differentiable programming</li>
+        <li>Computational statistics</li>
+        <li>Models with latent fields</li>
+        <li>Non-parametric models</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. What Gaia RVS is (section 2) -->
+<section class="slide">
+  <h2>Gaia Radial Velocity Spectrometer (RVS)</h2>
+  <div class="cols wide-left">
+    <figure class="fig"><img src="figures/rvs_window.png" alt="RVS spectrum of a normal star"></figure>
+    <ul>
+      <li>$845\text{–}872\,\mathrm{nm}$, $R \approx 11{,}500$</li>
+      <li class="fragment">$10\text{–}60$ transits/epochs per star</li>
+      <li class="fragment">$1$ velocity per epoch</li>
+      <li class="fragment dot-c1" style="padding-top:20px">shifted &amp; combined<br>→ mean spectrum</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Why I was looking (set up "weird object" before the opener) -->
+<section class="slide">
+  <h2>Avoiding DR4 FOMO: finding weird objects?</h2>
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox"><div class="figlabel" style="--x: 9.86%">Hilder+2026</div><img src="figures/rhmf_dr3_all.png" alt="CMD of the ~1M fitted DR3 RVS spectra"><img class="over-img fragment" data-step="4" src="figures/rhmf_dr3_outliers.png" alt="the 1,559 that don't fit, mostly hot and bright"><img class="over-img fragment" data-step="5" src="figures/rhmf_dr3_classes.png" alt="examples: blue supergiant, hot star with odd lines, active M dwarf"></div></figure>
+    <div style="position: relative"><div class="figlabel" style="left: -26px; margin-bottom: 16px; font-size: 54px; font-weight: 700; color: var(--ink)">DR3 RVS</div>
+    <ul style="margin-left: -40px">
+      <li class="fragment" data-step="1" style="white-space: nowrap">Low-dimensional data-driven model</li>
+      <li class="fragment" data-step="2">Learned basis <em>robust</em> to outliers</li>
+      <li class="fragment" data-step="3">Outlier &ldquo;weights&rdquo; for every data point</li>
+      <li class="fragment dot-c1" data-step="4" style="padding-top:20px">Spot weirdos</li>
+      <li class="fragment dot-c2" data-step="6" style="padding-top:20px">DR3 weirdos filtered,<br>DR4 gives everything!</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 2. Opener: the fake lines (section 1) -->
+<section class="slide">
+  <h2>What is this?</h2>
+  <div class="cols" style="grid-template-columns: 2fr 1fr; gap: 40px">
+    <figure class="fig"><div class="figbox"><div class="figlabel" style="--x: 8.06%">Gaia DR4 RVS combined spectrum</div><img src="figures/opener_plain.png" alt="Gaia mean spectrum"><img class="over-img fragment" data-step="2" src="figures/opener.png" alt="Ca II bands marked"></div></figure>
+    <figure class="fig fragment" data-step="1"><div class="figbox"><div class="figlabel" style="--x: 12.33%">Gaia photometry</div><img src="figures/hrd.png" alt="the star on Gaia's HR diagram: hot"><img class="over-img fragment" data-step="3" src="figures/hrd_ca.png" alt="where Ca II is expected: cool stars"></div></figure>
+  </div>
+  <div class="flags fragment" data-step="4">
+    <code>invalid_radial_velocity = True</code>
+    <code>rv_invalid_reason = template mismatch</code>
+    <code>rv_amplitude_robust = 529 km/s</code>
+    <code>classlabel_espels = beStar</code>
+  </div>
+</section>
+
+
+<!-- 4. Why I was looking: RHMF (section 3) -->
+
+<section class="slide">
+  <h2><span class="strike">Principal Component Analysis (PCA)</span><span class="fragment" data-step="5" style="display: block">Robust Heteroskedastic Matrix Factorisation (RHMF)</span></h2>
+  <figure class="fig"><div class="figbox" style="height: calc(100% - 60px); aspect-ratio: 2.9; max-width: 100%"><div class="figlabel" style="--x: 2.94%">one dot = one stellar spectrum</div>
+    <video data-autoplay muted style="width: 100%; height: 100%" src="media/videos/outlier_pca/662p60/sections/OutlierPCA_0000_points.mp4" poster="media/images/outlier_pca/OutlierPCA_0000_points_poster.png"></video>
+    <video class="fragment" data-step="1" muted style="position: absolute; inset: 0; width: 100%; height: 100%" src="media/videos/outlier_pca/662p60/sections/OutlierPCA_0001_errors.mp4" poster="media/images/outlier_pca/OutlierPCA_0001_errors_poster.png"></video>
+    <video class="fragment" data-step="2" muted style="position: absolute; inset: 0; width: 100%; height: 100%" src="media/videos/outlier_pca/662p60/sections/OutlierPCA_0002_missing.mp4" poster="media/images/outlier_pca/OutlierPCA_0002_missing_poster.png"></video>
+    <video class="fragment" data-step="3" muted style="position: absolute; inset: 0; width: 100%; height: 100%" src="media/videos/outlier_pca/662p60/sections/OutlierPCA_0003_outlier.mp4" poster="media/images/outlier_pca/OutlierPCA_0003_outlier_poster.png"></video>
+    <video class="fragment" data-step="4" muted style="position: absolute; inset: 0; width: 100%; height: 100%" src="media/videos/outlier_pca/662p60/sections/OutlierPCA_0004_rhmf.mp4" poster="media/images/outlier_pca/OutlierPCA_0004_rhmf_poster.png"></video>
+  </div></figure>
+  <div class="takeaway fragment" data-step="6" style="border-top: none; padding-top: 0; margin-bottom: 24px">9/10 doctors recommend RHMF over PCA</div>
+</section>
+
+<section class="slide">
+  <h2>Applied to DR4 RVS</h2>
+  <div class="cols">
+    <ul style="max-width: 680px">
+      <li class="fragment" data-step="1">Train $24$ basis functions on<br>$50\mathrm{k}$ spectra</li>
+      <li class="fragment" data-step="2" style="padding-top: 32px">Validate on $50\mathrm{k}$ spectra<br>(<code>n_basis</code>, <code>robust_factor</code>)</li>
+      <li class="fragment" data-step="3" style="padding-top: 32px">&ldquo;Project&rdquo; onto all<br>$250$ million stars</li>
+    </ul>
+    <figure class="fig fragment" data-step="4" style="margin-top: -150px; height: calc(100% + 150px)"><div class="figbox" style="margin-top: 0; max-height: 100%">
+      <div class="sidelabel" style="top: 17.3%">Wolf-Rayet</div>
+      <div class="sidelabel" style="top: 38.8%">strong wind</div>
+      <div class="sidelabel" style="top: 60.2%">Be star</div>
+      <div class="sidelabel" style="top: 81.6%">r-process enhanced<br>(Przybylski’s star!)</div>
+      <img src="figures/dr4_examples.png" alt="four DR4 spectra with the robust fit: Wolf-Rayet, P Cygni wind, Be star, r-process enhanced">
+    </div></figure>
+  </div>
+</section>
+
+<!-- 5. Pivot: outliers were velocity errors (section 4) -->
+<section class="slide">
+  <h2>Is this an outlier?</h2>
+  <div class="stack">
+    <img src="figures/mgiant_before.png" alt="RHMF model refitted at Gaia's velocity">
+    <video class="fragment swap" muted src="media/videos/mgiant_sweep/mgiant_sweep.mp4" poster="figures/mgiant_after.png"></video>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Another RV issue</h2>
+  <div class="flags" style="position: absolute; top: 84px; right: 72px; margin: 0"><code>rv_invalid_reason = no RV provided</code></div>
+  <figure class="fig"><div class="figbox">
+    <img src="figures/hd214539_before.png" alt="HD 214539: Gaia mean spectrum, RHMF model at 0 km/s">
+    <video class="fragment" data-step="1" muted style="position: absolute; inset: 0; width: 100%; height: 100%" src="media/videos/hd214539_sweep/hd214539_sweep.mp4" poster="figures/hd214539_after.png"></video>
+    <div class="cover fragment" data-step="2">
+      <div>ours: $+331\,\mathrm{km\,s^{-1}}$</div>
+      <div>literature: $+333 \pm 3\,\mathrm{km\,s^{-1}}$ <span class="litref">(Gontcharov 2006)</span></div>
+    </div>
+  </div></figure>
+</section>
+
+<section class="slide">
+  <h2>RV corrections at scale</h2>
+  <div class="cols wide-left" style="gap: 48px">
+    <figure class="fig" style="margin-top: -20px; height: calc(100% + 110px)"><div class="figbox"><div class="figlabel" style="--x: 16.99%">S/N &gt; 20: $9.9$ million spectra</div><img src="figures/population_scatter.png" alt="density of our RV vs Gaia RV: Gaia's fast stars drop to ours = 0"><div class="ring fragment" data-step="4" style="left: 49.0%; top: 43.4%; width: 7.3%; height: 80%"></div><img class="fragment swap" data-step="3" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/population.png" alt="histogram of radial velocities, Gaia vs ours"></div></figure>
+    <ul>
+      <li class="fragment" data-step="1">Mostly agree</li>
+      <li class="fragment" data-step="2" style="padding-top: 32px">$\sim 10{,}000$ corrected by<br>$> 100\,\mathrm{km\,s^{-1}}$</li>
+      <li class="fragment dot-c1" data-step="3" style="padding-top: 32px">Faster than $500\,\mathrm{km\,s^{-1}}$:<br>Gaia $4{,}734$ → ours $1{,}627$</li>
+      <li class="fragment dot-c3 c3" data-step="4" style="padding-top: 32px">Our failures?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. The mean itself can be wrong (section 5): the eight streak stars, no title. x = transit number for both
+     figures (identical axes); step 1 swaps the velocities for the transit spectra shifted by Gaia's velocities. -->
+<section class="slide">
+  <div class="fragment" data-step="2" style="position: absolute; top: 40px; left: 0; right: 0; text-align: center; font-size: 40px">This might affect ${\sim}60{,}000$ spectra flagged valid</div>
+  <figure class="fig" style="height: calc(100% + 40px)"><div class="figbox"><img src="figures/streak_epoch_rv.png" alt="eight streak stars: Gaia's per-transit velocities against transit number; our mean-spectrum fit as a line"><img class="fragment" data-step="1" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/streak_epoch_spec.png" alt="the same eight stars' transit spectra, shifted by Gaia's velocities, against transit number"></div></figure>
+</section>
+
+<!-- Gaia's per-transit velocities (before my fix) -->
+<section class="slide">
+  <h2>Epoch RVs: template matching</h2>
+  <figure class="fig">
+    <video data-autoplay muted src="media/videos/template_match/1080p60/TemplateMatch.mp4"
+           poster="media/images/template_match/TemplateMatch_poster.png"></video>
+  </figure>
+  <p class="fragment" style="text-align: center">Gaia pipeline: physical template from stellar type</p>
+</section>
+
+<!-- 7. My own fix (section 6): per-epoch velocities. Flow: same method as the mean spectra? -> no, low S/N gives
+     several velocities -> disfavour coefficient combinations unlike real stars -> marginalise that prior at each
+     velocity. (No hierarchical model.) -->
+<section class="slide">
+  <h2>Epoch RVs with RHMF</h2>
+  <p style="text-align: center; margin: 48px 0 8px">Fit each epoch like the mean spectra?</p>
+  <p class="fragment" data-step="3" style="text-align: center; margin: 12px 0 0"><strong>Assumes any basis coefficients are allowed</strong></p>
+  <figure class="fig fragment" data-step="1" style="margin-top: 20px"><div class="figbox"><img src="figures/epoch_landscape_flat.png" alt="one S/N 8 epoch: probability against velocity with free coefficients; highest peak at +403 km/s"><img class="fragment" data-step="2" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/epoch_landscape_peaks.png" alt="the free-coefficient model spectrum at each of the three peaks: each fits the noisy epoch"><div class="figlabel" style="--x: calc(3.07% + 18px); bottom: auto; top: calc(0.91% + 10px); margin: 0">one epoch, S/N $8$</div></div></figure>
+</section>
+
+<section class="slide">
+  <h2>A real star&trade; prior</h2>
+  <p class="fragment" data-step="1" style="text-align: center; margin: 48px 0 0">defines $\textcolor{#29ABCA}{p(\text{coefficients})}$ empirically</p>
+  <figure class="fig"><div class="figbox">
+    <img src="figures/coef_prior_stars.png" alt="model coefficients of 50,000 training stars, three pairs">
+    <img class="fragment" data-step="1" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/coef_prior.png" alt="same, with the Gaussian mixture's 68/95/99.7% regions">
+  </div></figure>
+  <p style="text-align: center; margin-top: 0">training stars<span class="fragment c0" data-step="1">&nbsp;· Gaussian mixture model</span></p>
+</section>
+
+<section class="slide">
+  <h2>Marginalise the prior at each velocity</h2>
+  <p style="display: grid; justify-items: center; margin: 16px 0 0; font-size: 0.92em">
+    <span style="grid-area: 1 / 1">$p(v \mid \text{epoch}) \propto \displaystyle\int \textcolor{#FF862F}{p(\text{epoch} \mid v, \text{coefficients})}\; \textcolor{#29ABCA}{p(\text{coefficients})}\; d(\text{coefficients})$</span>
+    <span class="fragment" data-step="3" style="grid-area: 1 / 1; background: white; position: relative; z-index: 1; padding: 24px 12px; margin: -24px -12px">$p(v \mid \text{epoch}) \propto \textcolor{#83C167}{\mathcal{N}(v \mid \mu, \sigma^2)} \displaystyle\int \textcolor{#FF862F}{p(\text{epoch} \mid v, \text{coefficients})}\; \textcolor{#29ABCA}{p(\text{coefficients})}\; d(\text{coefficients})$</span>
+  </p>
+  <figure class="fig"><div class="figbox">
+    <img src="figures/epoch_landscape_flat.png" alt="one S/N 8 epoch with free coefficients">
+    <img class="fragment" data-step="1" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/epoch_landscape_prior.png" alt="same epoch with the mixture prior marginalised: the +403 km/s peak is gone">
+    <img class="fragment" data-step="2" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/epoch_landscape_prior_peaks.png" alt="the model spectrum with the prior at the two remaining peaks, -112 and -38 km/s: both are smooth star-like spectra">
+    <img class="fragment" data-step="3" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/epoch_landscape_hier.png" alt="with a hierarchical prior on the epoch velocities: one peak near -45 km/s">
+    <img class="fragment" data-step="4" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/epoch_landscape_hier_peaks.png" alt="the hierarchical model spectrum at its peak, -55 km/s">
+    <div class="figlabel" style="--x: calc(3.07% + 18px); bottom: auto; top: calc(0.91% + 10px); margin: 0">one epoch, S/N $8$</div>
+  </div></figure>
+  <p style="text-align: center; margin-top: 0"><span class="c1">free coefficients</span><span class="fragment c0" data-step="1"> · with prior</span><span class="fragment c2" data-step="3"> · hierarchical in epoch</span></p>
+</section>
+
+<section class="slide">
+  <figure class="fig"><div class="figbox">
+    <img src="figures/restack_1.png" alt="the 7 epoch spectra of the slide 13/15 star: the emission lines stay put">
+    <img class="fragment" data-step="1" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/restack_2.png" alt="plus each epoch's velocity: Gaia's jump between -821 and +537 km/s, ours stay near -45 km/s">
+    <img class="fragment" data-step="2" style="position: absolute; inset: 0; width: 100%; height: 100%; background: white" src="figures/restack_3.png" alt="plus the combined spectra: Gaia's puts the emission lines at the wrong wavelengths, ours puts the Ca II triplet back">
+  </div></figure>
+</section>
+
+<!-- second version of slide 16: a high-S/N binary (Gaia BH3), where Gaia's velocities and ours agree; no steps -->
+<section class="slide">
+  <p style="text-align: center; margin: 0 0 12px; font-size: 1.15em"><strong>Gaia BH3</strong></p>
+  <figure class="fig"><img src="figures/restack_bh3.png" alt="Gaia BH3: 17 epoch spectra whose lines shift with the orbit; Gaia's and our velocities agree from -290 to -405 km/s; the combined spectra coincide"></figure>
+</section>
+
+<!-- slide 18: the slide 16/17 format for 1000 epochs of pure noise fitted with the hierarchical model (no A/B split) -->
+<section class="slide">
+  <p style="text-align: center; margin: 0 0 12px; font-size: 1.15em"><strong>What about on pure noise epochs?</strong></p>
+  <figure class="fig"><img src="figures/restack_noise_1000.png" alt="1000 epochs of pure noise, the hierarchical fit's velocity for each (scattered -593 to +92 km/s), and the stack with those velocities"></figure>
+</section>
+
+<!-- 8. Lines from noise (section 7) -->
+<section class="slide">
+  <!-- the NoiseStack animation in four clips (manim --save_sections), one per step; each holds its last frame -->
+  <div class="stack">
+    <video data-autoplay muted src="media/videos/noise_stack/1080p60/sections/NoiseStack_0000_autocreated.mp4"></video>
+    <video class="fragment swap" muted src="media/videos/noise_stack/1080p60/sections/NoiseStack_0001_template.mp4"></video>
+    <video class="fragment swap" muted src="media/videos/noise_stack/1080p60/sections/NoiseStack_0002_row1.mp4"></video>
+    <video class="fragment swap" muted src="media/videos/noise_stack/1080p60/sections/NoiseStack_0003_all.mp4" poster="media/images/noise_stack/NoiseStack_poster.png"></video>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Returning to the first weird star</h2>
+  <figure class="fig"><div style="position: relative; display: flex; min-height: 0; max-height: 100%">
+    <img style="max-height: 100%; max-width: 100%; min-height: 0; object-fit: contain" src="figures/opener_frames_1.png" alt="Gaia published spectrum of the opener star">
+    <p style="position: absolute; left: 0; right: 0; top: 54%; margin: 0; text-align: center; font-size: 1.3em"><strong>15,000 K with Ca II absorption?</strong></p>
+    <img class="fragment" data-step="1" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white" src="figures/opener_frames_2.png" alt="plus its 46 epoch spectra as observed">
+    <img class="fragment" data-step="2" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white" src="figures/opener_frames.png" alt="plus the epochs shifted by Gaia's pipeline RVs">
+    <img class="fragment" data-step="3" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white" src="figures/opener_frames_stack.png" alt="plus the stack of the unshifted epochs (purple)">
+  </div></figure>
+</section>
+
+<!-- slide 21: Ca II close-ups of the opener: Gaia's published spectrum vs pure noise (correlated like this star's
+     epochs, lag-1 0.25) with each epoch aligned on a Ca II template as Gaia does (gaia-relay ab_noise_check.py) -->
+<section class="slide">
+  <figure class="fig"><img src="figures/opener_noise_slide.png" alt="Ca II close-ups: Gaia's published spectrum (black) and one stack of pure-noise epochs aligned on a Ca II template (red) both show the three lines"></figure>
+</section>
+
+<section class="slide">
+  <h2 style="font-size: 0.8em">A method for the alignment of heterogeneous macromolecules from electron microscopy <span class="small">(Shatsky+2009)</span></h2>
+  <p style="text-align: center; margin: 8px 0 0; font-size: 1.15em"><strong>&ldquo;Einstein from noise&rdquo;</strong></p>
+  <figure class="fig"><div style="display: flex; flex-direction: column; align-items: flex-end; max-height: 100%; min-height: 0">
+    <img style="min-height: 0; max-height: 100%; max-width: 100%; object-fit: contain" src="figures/einstein_from_noise_balanov2025.jpg" alt="Einstein from noise: noise images aligned to an Einstein template by cross-correlation and averaged reproduce Einstein">
+    <span class="small" style="margin-top: 4px">(Balanov+2025)</span>
+  </div></figure>
+</section>
+
+<!-- 9. Fix: A/B split (section 8) -->
+<section class="slide">
+  <h2>Fix: choose with half, stack the other half</h2>
+  <figure class="fig">
+    <video data-autoplay muted src="media/videos/noise_stack/1080p60/NoiseStackAB.mp4"
+           poster="media/images/noise_stack/NoiseStackAB_poster.png"></video>
+  </figure>
+</section>
+
+<section class="slide">
+  <h2>Putting it all together</h2>
+  <figure class="fig"><img src="figures/opener_compare.png" alt="the opener star: epoch spectra as observed; Gaia's published spectrum, the unshifted stack and ours (RHMF + hierarchical + A/B) offset below"></figure>
+</section>
+
+<!-- 10. Upshot (section 9) -->
+<section class="slide">
+  <h2>Conclusion</h2>
+  <div class="cols" style="grid-template-columns: 2fr 3fr; gap: 48px">
+    <ul>
+      <li class="fragment">Millions of Gaia RVS spectra are affected
+        <ul>
+          <li>all 7.5M combined with pipeline RVs</li>
+          <li>bad RVs, smeared spectra, fake lines</li>
+          <li>worst at low S/N, but not only there</li>
+        </ul>
+      </li>
+      <li class="fragment">Aligning on noise creates signal
+        <ul>
+          <li>Don't estimate and stack with the same data</li>
+        </ul>
+      </li>
+      <li class="fragment">Maybe we can self-calibrate to victory using RHMF
+        <ul>
+          <li>RHMF &gt; PCA</li>
+        </ul>
+      </li>
+    </ul>
+    <div style="height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center">
+      <div class="small">results from 100,000 spectra</div>
+      <figure class="fig" style="flex: 1; min-height: 0"><img src="figures/spread_cmd.png" alt="fraction of stars with velocity spread above 5 km/s vs S/N, Gaia pipeline vs ours, in four CMD boxes"></figure>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="deckkit/vendor/katex/katex.min.js"></script>
+<script src="deckkit/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deckkit/deck.js"></script>
+</body>
+</html>

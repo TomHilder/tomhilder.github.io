@@ -1,0 +1,249 @@
+/* deckkit: a 1920×1080 slide deck in plain HTML.
+   Light content slides, dark title/section slides. Colours follow matplotdrip. */
+
+/* Flatiron fonts (CCA template): installed locally, not vendored (licensed). */
+@font-face { font-family: "FI Headline"; font-weight: 300; font-style: normal;
+  src: local("Tiempos Headline Light"), local("TiemposHeadline-Light"); }
+@font-face { font-family: "FI Headline"; font-weight: 300; font-style: italic;
+  src: local("Tiempos Headline Light Italic"), local("TiemposHeadline-LightItalic"); }
+@font-face { font-family: "FI Sans"; font-weight: 100 449; font-style: normal;
+  src: local("Founders Grotesk"), local("FoundersGrotesk-Regular"); }
+@font-face { font-family: "FI Sans"; font-weight: 100 449; font-style: italic;
+  src: local("Founders Grotesk Italic"), local("FoundersGrotesk-RegularItalic"); }
+@font-face { font-family: "FI Sans"; font-weight: 450 549; font-style: normal;
+  src: local("Founders Grotesk Med"), local("FoundersGrotesk-Medium"); }
+@font-face { font-family: "FI Sans"; font-weight: 450 549; font-style: italic;
+  src: local("Founders Grotesk Med Italic"), local("FoundersGrotesk-MediumItalic"); }
+@font-face { font-family: "FI Sans"; font-weight: 550 900; font-style: normal;
+  src: local("Founders Grotesk SmBd"), local("FoundersGrotesk-Semibold"); }
+@font-face { font-family: "FI Sans"; font-weight: 550 900; font-style: italic;
+  src: local("Founders Grotesk SmBd Italic"), local("FoundersGrotesk-SemiboldItalic"); }
+
+/* fallbacks (vendored, used where the FI fonts aren't installed) */
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: block;
+  src: url(vendor/fonts/source-sans-3-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 200 900; font-display: block;
+  src: url(vendor/fonts/source-sans-3-latin-wght-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url(vendor/fonts/source-sans-3-latin-ext-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: block;
+  src: url(vendor/fonts/source-serif-4-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 200 900; font-display: block;
+  src: url(vendor/fonts/source-serif-4-latin-wght-italic.woff2) format("woff2"); }
+
+@font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 200 900; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url(vendor/fonts/source-sans-3-latin-ext-wght-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url(vendor/fonts/source-serif-4-latin-ext-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 200 900; font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url(vendor/fonts/source-serif-4-latin-ext-wght-italic.woff2) format("woff2"); }
+
+:root {
+  /* matplotdrip cycle (talkkit.get_color) */
+  --c0: #29ABCA; --c1: #FF862F; --c2: #83C167; --c3: #FC6255; --c4: #9A72AC;
+  --c5: #28A99E; --c6: #F0AC5F; --c7: #C55F73; --c8: #DC75CD; --c9: #888888;
+
+  --accent: var(--c0);
+  --accent-ink: #1B7F99;          /* darker c0, readable as text on white */
+  --ink: #1C2954;                 /* FI navy (CCA template text colour) */
+  --muted: #5f6889;
+  --rule: #e3e6ea;
+  --paper: #ffffff;
+  --night: #1C2954;               /* dark slides: FI navy */
+  --night-ink: #ffffff;
+  --night-muted: #b4bcd6;
+  --ember: #CE3232;               /* FI section breaker */
+
+  --serif: "FI Headline", "Source Serif 4", Georgia, serif;
+  --sans: "FI Sans", "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+
+  --pad-x: 72px;
+  --pad-top: 52px;
+  --pad-bottom: 76px;
+  --W: 1920px;
+  --H: 1080px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+
+/* ---------- stage: every slide is 1920×1080, scaled to fit the window ---------- */
+.deck {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--W); height: var(--H);
+  transform-origin: 0 0;           /* deck.js sets translate + scale */
+}
+.slide {
+  position: absolute; inset: 0;
+  width: var(--W); height: var(--H);
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: 46px; line-height: 1.3;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide.current { visibility: visible; }
+
+/* ---------- type ---------- */
+.slide h1, .slide h2, .slide h3 { font-family: var(--serif); font-weight: 300; margin: 0; letter-spacing: -0.005em; }
+.slide h2 { font-size: 76px; line-height: 1.1; margin-bottom: 36px; }
+.slide h3 { font-size: 52px; margin-bottom: 16px; }
+.slide p { margin: 0 0 0.6em; }
+.slide strong, .slide b { font-weight: 600; }
+.slide em { font-style: italic; }
+.slide a { color: var(--accent-ink); text-decoration: none; }
+.slide small, .slide .small { font-size: 32px; color: var(--muted); }
+.slide code { font-family: "SF Mono", Menlo, monospace; font-size: 0.85em; }
+.hl  { color: var(--accent-ink); font-weight: 600; }
+.c0 { color: var(--c0); } .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); }
+.c4 { color: var(--c4); } .c5 { color: var(--c5); } .c6 { color: var(--c6); } .c7 { color: var(--c7); }
+
+.slide ul, .slide ol { margin: 0; padding-left: 1.1em; }
+.slide li { margin-bottom: 0.45em; }
+.slide li::marker { color: var(--accent); }
+.slide ul ul { font-size: 0.85em; margin-top: 0.35em; }
+
+/* display maths */
+.slide .katex { font-size: 1.05em; }
+.slide .katex-display { margin: 0.6em 0; }
+.eq { font-size: 54px; text-align: center; }
+
+/* a one-line message at the foot of a slide */
+.takeaway {
+  margin-top: auto; padding-top: 28px; border-top: 3px solid var(--accent);
+  font-size: 48px; font-weight: 500;
+}
+.cite { position: absolute; left: var(--pad-x); bottom: 66px; font-size: 26px; color: var(--muted); }
+
+/* ---------- layouts ---------- */
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+.cols.wide-left  { grid-template-columns: 3fr 2fr; }
+.cols.wide-right { grid-template-columns: 2fr 3fr; }
+.cols.top { align-items: start; }
+
+.slide figure { margin: 0; }
+/* figures fill whatever box they're in, keeping aspect ratio */
+.fig { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.fig img, .fig video, .fig svg { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; display: block; }
+.cols > .fig, .cols > .stack { height: 100%; }
+.cols > :has(> .fig) { display: flex; flex-direction: column; height: 100%; min-height: 0; }   /* text above/below a figure in one column */
+.fig figcaption { font-size: 30px; color: var(--muted); margin-top: 14px; text-align: center; }
+
+/* full-bleed: figure or video covers the whole slide, title (if any) floats on top */
+.slide.bleed { padding: 0; }
+.slide.bleed > img, .slide.bleed > video { width: 100%; height: 100%; object-fit: contain; background: var(--paper); }
+.slide.bleed > h2 { position: absolute; top: 56px; left: var(--pad-x); z-index: 2; }
+
+/* a stack of figures that replace each other on each step (see .fragment.swap) */
+.stack { position: relative; flex: 1; min-height: 0; width: 100%; }
+.stack > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.stack:has(> .fragment.swap.visible) > :not(.fragment) { opacity: 0; }   /* the base image hides once a swap frame shows */
+
+/* ---------- dark slides: title, section, closing ---------- */
+.slide.dark { background: var(--night); color: var(--night-ink); }
+.slide.dark small, .slide.dark .small { color: var(--night-muted); }
+.slide.dark .hl, .slide.dark a { color: var(--c0); }
+.slide.section .hl, .slide.section a { color: #fff; font-weight: 600; }
+.slide.section a { text-decoration: underline; text-underline-offset: 0.15em; }
+.slide.dark .bg {                  /* optional background photo */
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+}
+.slide.dark .bg + .shade, .slide.dark .shade {
+  position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(0deg, rgba(20,30,64,0.65) 0%, rgba(20,30,64,0.3) 35%, rgba(20,30,64,0) 60%);
+}
+.slide.dark > :not(.bg):not(.shade):not(.cite):not(.num):not(.foot) { position: relative; z-index: 1; }
+.slide.dark > .cite { z-index: 1; }
+
+.slide.title { justify-content: flex-end; padding-bottom: 120px; text-shadow: 0 2px 16px rgba(0,0,0,0.45); }
+.slide.title h1 { font-size: 112px; line-height: 1.04; max-width: 1400px; margin-bottom: 36px; }
+.slide.title .subtitle { font-size: 46px; color: rgba(255,255,255,0.88); max-width: 1300px; margin-bottom: 64px; }
+.slide.title .who { font-size: 40px; font-weight: 500; }
+.slide.title .where { font-size: 34px; color: rgba(255,255,255,0.85); }
+.slide.title .rule { width: 160px; height: 6px; background: var(--accent); margin-bottom: 40px; }
+
+.slide.section { justify-content: center; background: var(--ember); color: #fff; }
+.slide.section .kicker { font-size: 32px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.8); font-weight: 500; margin-bottom: 24px; }
+.slide.section h2 { font-size: 136px; line-height: 1.05; margin: 0; max-width: 1600px; }
+.slide.section li::marker { color: #fff; }
+.slide.section small, .slide.section .small { color: rgba(255,255,255,0.8); }
+/* closing slide in navy instead: class="slide dark section closing" */
+.slide.section.closing { background: var(--night); }
+.slide.section.closing li::marker { color: var(--accent); }
+
+/* slide number (set by deck.js; hide with class="nonum") */
+.slide .num { position: absolute; right: var(--pad-x); bottom: 30px; font-size: 24px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slide.dark .num, .slide.nonum .num { display: none; }
+/* footer: event · date, bottom left (set on .deck; hide per slide with class="nofoot") */
+.slide .foot { position: absolute; left: var(--pad-x); bottom: 30px; font-size: 24px; color: var(--muted); letter-spacing: 0.01em; }
+.slide.dark .foot, .slide.nofoot .foot, .slide.bleed .foot { display: none; }
+
+/* speaker notes never show on the slide */
+.slide aside.notes { display: none; }
+
+/* ---------- step reveals ---------- */
+.fragment { transition: opacity 0.25s ease; }
+.fragment:not(.visible) { opacity: 0; }
+.fragment.dim.visible.past { opacity: 0.35; }           /* class="fragment dim": fades once the next step shows */
+.fragment.swap.visible.past { opacity: 0; }              /* class="fragment swap": replaced by the next step */
+.fragment.mark.visible { background: linear-gradient(transparent 60%, rgba(41,171,202,0.28) 60%); } /* highlight */
+.no-anim .fragment { transition: none; }
+
+/* ---------- overview grid (press O) ---------- */
+body.overview { overflow: auto; background: #202530; }
+body.overview .deck { position: static; transform: none !important; width: auto; height: auto;
+  display: grid; grid-template-columns: repeat(4, 384px); gap: 24px; padding: 32px; justify-content: center; }
+body.overview .slide { position: relative; visibility: visible; transform: scale(0.2); transform-origin: 0 0;
+  width: var(--W); height: var(--H); margin: 0 -1536px -864px 0; cursor: pointer; outline: 0 solid var(--accent); }
+body.overview .slide.current { outline-width: 20px; }
+body.overview .fragment { opacity: 1 !important; }
+body.overview .stack > .fragment.swap:not(.last-swap) { opacity: 0 !important; }
+body.overview .stack:has(> .last-swap) > :not(.fragment) { opacity: 0; }
+
+/* ---------- embedded (presenter previews) ---------- */
+body.embed { background: var(--paper); }
+body.embed .slide .num { display: none; }
+
+/* ---------- key cheatsheet (? overlay and keys.html) ---------- */
+.keys-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(20,30,64,0.55);
+  display: flex; align-items: center; justify-content: center; font-family: var(--sans); }
+.keys-card { background: #fff; color: var(--ink); border-radius: 10px; padding: 28px 36px 18px;
+  font-size: clamp(13px, 1.25vw, 20px); max-width: 92vw; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+.keys-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 0 3em; }
+.keys-grid h4 { font-family: var(--serif); font-weight: 300; font-size: 1.6em; margin: 0 0 0.4em; }
+.keys-grid dl { display: grid; grid-template-columns: auto 1fr; gap: 0.45em 0.9em; margin: 0; align-items: baseline; }
+.keys-grid dt { white-space: nowrap; text-align: right; }
+.keys-grid dd { margin: 0; white-space: nowrap; }
+.keys-grid kbd { display: inline-block; min-width: 1.6em; padding: 0.08em 0.45em; text-align: center;
+  font: 500 0.9em var(--sans); color: var(--ink); background: #f3f5f9; border: 1px solid #cfd5e2;
+  border-bottom-width: 3px; border-radius: 0.3em; }
+.keys-note { color: var(--muted); font-size: 0.85em; margin: 1.6em 0 0; }
+.keys-close { color: var(--muted); font-size: 0.75em; text-align: right; margin: 0.6em 0 0; }
+.slide [data-keys] { font-size: 38px; margin-top: 16px; }   /* keys.html: the sheet as a slide */
+.slide [data-keys] .keys-grid { grid-template-columns: auto auto; gap: 56px 140px; justify-content: start; }
+.slide [data-keys] .keys-grid > section:first-child { grid-row: span 2; }
+
+/* ---------- print / PDF: one slide per page, every step shown ---------- */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { overflow: visible; height: auto; background: none; }
+  .deck { position: static; transform: none !important; width: var(--W); height: auto; }
+  .slide { position: relative; visibility: visible; break-after: page; page-break-after: always; }
+  .fragment { opacity: 1 !important; transition: none; }
+  .stack > .fragment.swap { opacity: 0 !important; }
+  .stack > .fragment.swap.last-swap { opacity: 1 !important; }
+  .stack:has(> .last-swap) > :not(.fragment) { opacity: 0; }                 /* base image (and its poster) */
+  .stack > .last-swap + .print-poster { opacity: 1 !important; }            /* a video as the last frame */
+  .fragment.dim { opacity: 1 !important; }
+  .slide video { display: none; }
+  .slide .print-poster { display: block !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media screen { .slide .print-poster { display: none !important; } }
