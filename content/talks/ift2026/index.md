@@ -18,7 +18,7 @@ editPost:
 
 #### Links
 
-- [Slides (PDF)](slides.pdf)
+- [Slides (interactive HTML)](deck/): press `?` for keys
 - [Code (mgsl)](https://github.com/TomHilder/mgsl)
 - [Conference website](https://indico.dzastro.de/event/15/)
 
