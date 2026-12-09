@@ -32,6 +32,7 @@ menu:
 params:
     description: "Personal website of Tom Hilder, Flatiron Software Research Fellow at the Center for Computational Astrophysics, researching the ionised interstellar medium using computational statistics and scalable Gaussian Process methods."
     author: Tom Hilder
+    hideAuthor: true  # name stays in page metadata, not shown on cards or pages
     # googleAnalyticsID: "G-XXXXX"
     DateFormat: "January 2006"
     # Colour scheme (see assets/css/extended/01-palettes.css):
