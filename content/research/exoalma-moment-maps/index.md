@@ -1,6 +1,7 @@
 ---
 title: "Paper: Unsmearing Kinematic Signatures of Protoplanets"
 date: 2025-04-28
+draft: true
 tags: ["protoplanetary discs", "ALMA", "radio", "Gaussian processes"]
 author: "Tom Hilder"
 description: "A new method for extracting velocity maps from ALMA data that corrects for beam smearing bias, and allows for probabilistic analysis of data products."

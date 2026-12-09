@@ -1,6 +1,7 @@
 ---
 title: "Paper: Mapping the Faintest Emission Lines"
 date: 2026-01-30
+draft: true
 tags: ["interstellar medium", "IFU", "spectroscopy", "optical", "Gaussian processes", "LVM"]
 author: "Tom Hilder"
 description: "A unified spatial forward model for measuring weak emission lines in the ionised ISM using SDSS-V LVM data."
