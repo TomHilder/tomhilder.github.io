@@ -12,7 +12,7 @@ cover:
 note: "Talk"
 editPost:
     URL: "https://asa.astronomy.org.au/events/asa-asm/"
-    Text: "Astronomical Society of Australia Meeting 2025"
+    Text: "Astronomical Society of Australia Meeting 2025 (Adelaide)"
 
 ---
 

@@ -12,7 +12,7 @@ cover:
 note: "Invited Talk"
 editPost:
     URL: "https://fys.kuleuven.be/ster/events/conferences/2026/sdss-v-collaboration-meeting-2026/sdss-v-collaboration-meeting-2026"
-    Text: "SDSS-V Collaboration Meeting 2026"
+    Text: "SDSS-V Collaboration Meeting 2026 (Leuven)"
 
 ---
 

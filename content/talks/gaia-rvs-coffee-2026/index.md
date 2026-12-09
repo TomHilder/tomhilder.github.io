@@ -11,7 +11,7 @@ cover:
     relative: true
 note: "Talk"
 editPost:
-    Text: "CCA Coffee Talk"
+    Text: "CCA Coffee Talk (New York)"
 
 ---
 
