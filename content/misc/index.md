@@ -12,4 +12,6 @@ disableShare: true
 hideMeta: true
 ---
 
-- [astro-ph coffee: Chen 2026, "Revisiting Evidence of Temperature Fluctuations in H II Regions. I."](astro-ph-coffee/deck/) (slides, interactive HTML; press `?` for keys)
+## astro-ph coffee talks
+
+- [Chen 2026, "Revisiting Evidence of Temperature Fluctuations in H II Regions. I."](astro-ph-coffee/2026-12-chen/) (Dec 2026; slides, press `?` for keys)
