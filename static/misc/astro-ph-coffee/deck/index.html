@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>astro-ph-coffee</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="deckkit/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="deckkit/deck.css">
+<script>
+  // KaTeX macros shared by every slide in this deck
+  window.DECK_MACROS = { "\\vb": "\\boldsymbol{#1}", "\\E": "\\mathbb{E}" };
+</script>
+<style>
+  .lede { font-size: 32px; margin: -6px 0 22px; color: var(--muted); max-width: none; }
+  .row { flex: 1; min-height: 0; display: grid; gap: 40px; align-items: center; }
+  .row > .fig { height: 100%; }
+  li.dot-c0::marker { color: var(--c0); }
+  li.dot-c1::marker { color: var(--c1); }
+  li.dot-c3::marker { color: var(--c3); }
+  .gap { padding-top: 22px; }
+  /* grey label above a figure */
+  .figbox { position: relative; min-height: 0; max-height: calc(100% - 60px); display: flex; margin-top: 60px; }
+  .figbox img { max-height: 100%; max-width: 100%; min-height: 0; object-fit: contain; }
+  /* source credit under a figure's bottom-right corner */
+  .credit { position: absolute; top: 100%; right: 0; margin-top: 6px; white-space: nowrap; font-size: 24px; color: var(--muted); }
+  .takeaway { border-top: none; padding-top: 0; margin-bottom: 36px; }
+  /* the paper being presented */
+  .us { font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+  .figbox > img.over-img { position: absolute; inset: 0; width: 100%; height: 100%; background: white; }
+  .figlabel { position: absolute; bottom: 100%; left: 0; margin-bottom: 8px; white-space: nowrap;
+              font-size: 30px; color: var(--muted); }
+</style>
+</head>
+<body>
+<!-- footer on light slides: data-event · data-date (delete either to drop it) -->
+<div class="deck" data-event="astro-ph coffee" data-date="Dec 2026">
+
+<!-- Running deck: slides get added meeting by meeting, newest at the bottom. -->
+
+<!-- 2026-12: Chen 2026 (arXiv:2611.30270), background for a general audience -->
+<section class="slide">
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox"><div class="figlabel">emissivity ratio to H$\beta$ (PyNeb, $n_e = 100\,\mathrm{cm^{-3}}$)</div>
+      <img src="figures/te_sensitivity.png" alt="line to Hbeta ratio vs Te for [O III] 4363, 5007 and O II 4649"></div></figure>
+    <ul>
+      <li>Metallicity: O/H from<br><span style="display: inline-block; margin-top: 14px">$\dfrac{\mathrm{O^{++}}}{\mathrm{H^+}} = \dfrac{F_\text{line}}{F_{\mathrm{H}\beta}} \Big/ \dfrac{\varepsilon_\text{line}(T_e)}{\varepsilon_{\mathrm{H}\beta}(T_e)}$</span></li>
+      <li class="fragment dot-c1 gap">Collisionally excited (CELs)<br><span class="c1">[O III] 5007</span>, <span class="c3">4363</span>: bright, steep</li>
+      <li class="fragment gap">$T_e$ from <span class="c3">4363</span>/<span class="c1">5007</span></li>
+      <li class="fragment dot-c0 gap">Recombination (RLs)<br><span class="c0">O II 4649</span>: faint, flat</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox"><div class="figlabel">59 H II-region measurements</div>
+      <img src="figures/adf.png" alt="ADF vs Te([O III]) for Orion, Galactic and extragalactic H II regions"><div class="credit">(adapted from <span class="us">Chen 2026</span>)</div></div></figure>
+    <ul>
+      <li class="fragment">$\mathrm{ADF} = \phantom{-}\log(\mathrm{O^{++}/H^+})_\mathrm{RL}$<br>$\phantom{\mathrm{ADF}} \mathrel{\phantom{=}} - \log(\mathrm{O^{++}/H^+})_\mathrm{CEL}$</li>
+      <li class="fragment gap">RLs higher, almost always</li>
+      <li class="fragment gap">Typically $0.2$&ndash;$0.3$ dex<br>(factor $\sim 2$)</li>
+      <li class="fragment gap hl">Which O/H is right?</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox"><div class="figlabel">Gaussian $T_e$ distribution, $T_0 = 9000\,\mathrm{K}$, $t^2 = 0.04$</div>
+      <img src="figures/t2_bias.png" alt="Gaussian Te distribution and its 4363-weighted version, shifted hot"></div></figure>
+    <ul>
+      <li class="fragment">$t^2 = \langle (T - T_0)^2 \rangle / T_0^2$<br><span class="small">(Peimbert 1967)</span></li>
+      <li class="fragment dot-c3 gap"><span class="c3">4363</span> favours hot gas<br>→ $T_e$ too high</li>
+      <li class="fragment gap">→ CEL O$^{++}$ too low;<br>RLs barely care</li>
+      <li class="fragment gap">Solve CEL &amp; RL measurements<br>for $(T_0,\,t^2)$</li>
+      <li class="fragment gap">Same ADF, hotter gas<br>→ larger $t^2$</li>
+    </ul>
+  </div>
+  <div class="takeaway fragment">$t^2$ can always explain the ADF, but it is not the only explanation</div>
+</section>
+
+<section class="slide">
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox"><div class="figlabel">same 59 measurements; dashed: Méndez-Delgado+2023 fit</div>
+      <img src="figures/md23.png" alt="t2 vs Te([O III]) - Te([N II])"><div class="credit">(adapted from <span class="us">Chen 2026</span>; Méndez-Delgado+2023)</div>
+      <img class="over-img fragment" data-step="4" src="figures/md23_cartoon.png" alt="cartoon: patchy temperatures in the inner O++ gas, uniform N+ shell">
+      <div class="figlabel fragment" data-step="4" style="background: white; padding-right: 600px">their picture</div>
+      <div class="credit fragment" data-step="4" style="background: white; padding-left: 600px">(our sketch of Méndez-Delgado+2023)</div></div></figure>
+    <ul>
+      <li data-step="1" class="fragment">$T_e$([O III]): highly ionised gas<br>$T_e$([N II]): low-ionisation gas<br>$\Delta T_e = T_e(\text{[O III]}) - T_e(\text{[N II]})$</li>
+      <li data-step="2" class="fragment gap">$t^2$ rises with $\Delta T_e$, $r = 0.96$<br><span class="small">(Méndez-Delgado+2023, Nature)</span></li>
+      <li data-step="3" class="fragment gap">[N II] reads the true $T$<br>→ [O III] reads too hot</li>
+      <li data-step="4" class="fragment gap">Argue that $T$ fluctuations<br>in O$^{++}$ <em>causally connected</em><br>to observed $\Delta T_e$</li>
+      <li data-step="5" class="fragment gap hl"><span class="us">Chen 2026</span>:<br>or no causal connection?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ionisation stratification, with the paper's figures -->
+<section class="slide">
+  <div class="cols wide-left">
+    <figure class="fig"><div class="figbox">
+      <img src="figures/paper_sketch.png" alt="nebula sketch: O++ inner zone, N+ and O+ outer shell">
+      <img class="over-img fragment" data-step="2" src="figures/paper_te_profile.png" alt="Cloudy model: Te, ne and ion fractions vs depth">
+      <img class="over-img fragment" data-step="3" src="figures/paper_dte_t3.png" alt="T3 - T2 vs T3: Cloudy models and literature relations">
+      <div class="credit" style="top: auto; bottom: 3%; right: 6%">(<span class="us">Chen 2026</span>)</div>
+    </div></figure>
+    <ul>
+      <li class="fragment" data-step="1">Nebulae are layered:<br>O$^{++}$ inside, N$^+$ outside</li>
+      <li class="fragment gap" data-step="2">Different layers,<br>different $T_e$</li>
+      <li class="fragment gap" data-step="3"><span style="color: #e8262a">$T_2 = 0.7\,T_3 + 3000\,\mathrm{K}$</span><br><span class="small">(Campbell+1986; other lines: later calibrations)</span></li>
+      <li class="fragment gap hl" data-step="4">$\Delta T_e$ grows with $T_3$,<br>no fluctuations needed</li>
+    </ul>
+  </div>
+</section>
+<!-- Chen 2026 Fig. 10 (numerical Fig. 7): constant ADF + T2-T3 relation reproduces the t2-dTe trend -->
+<section class="slide">
+  <figure class="fig"><div class="figbox" style="margin-top: 0; max-height: calc(100% - 40px)">
+    <img src="figures/paper_fig7_num.png" alt="Chen 2026 Fig. 10 (numerical version of Fig. 7): t2 vs Te([O III]) - Te([N II]) with constant-ADF predictions">
+    <div class="credit">(<span class="us">Chen 2026</span>)</div>
+  </div></figure>
+  <div class="takeaway fragment" style="margin-top: 30px">The trend appears if every region has the same ADF, whatever its cause<br><span style="font-weight: 400; font-size: 38px">Due to ionisation stratification: the $t^2$&ndash;$\Delta T_e$ correlation is not evidence of a causal link to $T$ fluctuations in O$^{++}$</span></div>
+</section>
+</div>
+<script src="deckkit/vendor/katex/katex.min.js"></script>
+<script src="deckkit/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="deckkit/deck.js"></script>
+</body>
+</html>
